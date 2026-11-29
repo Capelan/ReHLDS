@@ -1,0 +1,29 @@
+name: Auto Sync & Mirror Release
+
+on:
+  schedule:
+    # Проверка каждые 6 часов
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Позволяет запустить вручную кнопкой во вкладке Actions
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync upstream commits and tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git remote add upstream https://github.com
+          git fetch upstream --tags
+          git checkout master
+          git merge upstream/master --ff-only
+          git push origin master --tags
